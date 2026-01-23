@@ -1,5 +1,5 @@
 // src/lib/api.ts
-import axios from "axios";
+import axios, { AxiosProgressEvent } from "axios";
 import {
   APIResponse,
   AccountView,
@@ -28,6 +28,14 @@ export const svmApi = {
   },
   write: async (payload: WriteAccountRequest) => {
     const res = await api.post<APIResponse<AccountView>>("/write", payload);
+    return res.data;
+  },
+  compile: async (source_code: string): Promise<Blob> => {
+    const res = await api.post<Blob>(
+      "/compile",
+      { source_code },
+      { responseType: "blob" }, // Mọi thứ từ server sẽ về dạng Blob
+    );
     return res.data;
   },
   execute: async (payload: ExecuteAccountRequest) => {

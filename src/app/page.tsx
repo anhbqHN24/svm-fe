@@ -1,13 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
-import MemoryGrid from "@/components/features/MemoryGrid";
-import ActionPanel from "@/components/features/ActionPanel";
 import { AccountView, Address } from "@/types";
-import { toast, Toaster } from "sonner";
+import { Toaster } from "sonner";
 import { svmApi } from "@/lib/api";
+import { Code2, Globe, Laptop2 } from "lucide-react";
+
+// Components
+import IDEPanel from "@/components/features/IDEPanel";
+import RuntimePanel from "@/components/features/RuntimePanel";
+
+type Mode = "IDE" | "RUNTIME";
 
 export default function Home() {
-  // Vì backend không có API "Get All", ta dùng state client để lưu các account đã biết
+  const [mode, setMode] = useState<Mode>("IDE");
   const [knownAccounts, setKnownAccounts] = useState<
     Record<Address, AccountView>
   >({});
@@ -31,69 +36,64 @@ export default function Home() {
             ),
           );
         }
-      } catch (e: unknown) {
-        const error = e as {
-          response?: { data?: { message?: string } };
-        } & Error;
-        toast.error(
-          "Read Failed: " + (error.response?.data?.message || error.message),
-        );
+      } catch {
+        console.error("Failed to load initial accounts");
       }
     };
     loadAccounts();
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-200 p-4 md:p-8 font-sans selection:bg-teal-500/30">
+    <main className="h-screen bg-slate-950 text-slate-200 overflow-hidden font-sans selection:bg-teal-500/30 flex flex-col">
       <Toaster position="top-right" theme="dark" />
 
-      <header className="max-w-7xl mx-auto mb-10 flex flex-col md:flex-row justify-between items-end border-b border-slate-800 pb-4">
-        <div>
-          <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-purple-500">
-            SVM Whiteboard
-          </h1>
-          <p className="text-slate-500 mt-2">
-            Interactive Visualization for Solana Virtual Machine Learning
-          </p>
+      {/* HEADER & NAV */}
+      <header className="md:h-16 border-b border-slate-800 bg-slate-900/50 md:flex md:items-center md:justify-between px-6 md:shrink-0 backdrop-blur-md z-10">
+        <div className="flex items-center gap-3">
+          <div className="bg-gradient-to-br from-teal-400 to-purple-500 p-2 rounded-lg">
+            <Laptop2 size={20} className="text-slate-950" />
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-purple-500">
+              SVM Whiteboard
+            </h1>
+            <p className="text-[10px] text-slate-500 font-mono tracking-widest uppercase">
+              Development Environment
+            </p>
+          </div>
         </div>
-        <div className="text-right text-xs text-slate-600 font-mono mt-4 md:mt-0">
-          Backend Status: <span className="text-green-500">● Live</span> (Port
-          :9924)
+
+        {/* MODE SWITCHER */}
+        <div className="mt-4 md:mt-0 flex bg-slate-950 p-1 rounded-lg border border-slate-800">
+          <button
+            onClick={() => setMode("IDE")}
+            className={`flex items-center gap-2 px-6 py-2 rounded-md text-sm font-bold transition-all ${mode === "IDE" ? "bg-slate-800 text-teal-400 shadow-md" : "text-slate-500 hover:text-slate-300"}`}
+          >
+            <Code2 size={16} /> PROGRAM EDITOR
+          </button>
+          <button
+            onClick={() => setMode("RUNTIME")}
+            className={`flex items-center gap-2 px-6 py-2 rounded-md text-sm font-bold transition-all ${mode === "RUNTIME" ? "bg-slate-800 text-purple-400 shadow-md" : "text-slate-500 hover:text-slate-300"}`}
+          >
+            <Globe size={16} /> RUNTIME EXPLORER
+          </button>
+        </div>
+
+        <div className="text-xs text-slate-600 font-mono hidden md:block">
+          v2.0.0
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* LEFT COLUMN: Controls */}
-        <div className="lg:col-span-6 flex flex-col gap-6">
-          <ActionPanel onAccountUpdate={updateAccount} />
-        </div>
-
-        {/* RIGHT COLUMN: Visualizer */}
-        <div className="lg:col-span-6">
-          <MemoryGrid accounts={knownAccounts} />
-
-          {/* Quick Tips */}
-          <div className="mt-8 p-4 bg-blue-900/10 border border-blue-900/30 rounded-lg text-sm text-blue-200/70">
-            <h4 className="font-bold text-blue-300 mb-1">Quick Guide:</h4>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>
-                Use <b>Read</b> to load the Genesis Account (check your terminal
-                for address).
-              </li>
-              <li>
-                Use <b>Write</b> to deploy Programs or create Data Accounts.
-              </li>
-              <li>
-                <b>Execute</b> runs code. Ensure you copy the correct Program
-                Address.
-              </li>
-              <li>
-                Data is ephemeral (in-memory only). Restarting backend wipes
-                data.
-              </li>
-            </ul>
-          </div>
-        </div>
+      {/* MAIN CONTENT AREA */}
+      <div className="flex-1 p-6 overflow-hidden relative">
+        {mode === "IDE" ? (
+          <IDEPanel onAccountUpdate={updateAccount} />
+        ) : (
+          <RuntimePanel
+            knownAccounts={knownAccounts}
+            onAccountUpdate={updateAccount}
+          />
+        )}
       </div>
     </main>
   );

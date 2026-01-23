@@ -13,7 +13,7 @@ export interface AccountView {
 
 export interface WriteAccountRequest {
   owner: Address;
-  data: number[]; // Byte array
+  data: string | number | Record<string, unknown>;
   executable: boolean;
 }
 

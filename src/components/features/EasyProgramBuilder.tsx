@@ -6,19 +6,14 @@ import { HUMAN_ACTIONS } from "@/lib/opcodes-human";
 import {
   Trash2,
   GripVertical,
-  Save,
-  HelpCircle,
   ArrowRight,
+  FileText,
+  MousePointer2,
+  Layers,
 } from "lucide-react";
 import { toast } from "sonner";
 
-// Friendly names for Registers R0-R3
-const REG_NAMES = [
-  "Variable A (R0)",
-  "Variable B (R1)",
-  "Variable C (R2)",
-  "Variable D (R3)",
-];
+const REG_NAMES = ["R0", "R1", "R2", "R3"];
 
 interface ProgramStep {
   id: string;
@@ -31,26 +26,18 @@ interface ProgramStep {
 export default function EasyProgramBuilder({
   onGenerate,
 }: {
-  onGenerate: (bytecode: string) => void;
+  onGenerate: (sourceCode: string) => void;
 }) {
   const [steps, setSteps] = useState<ProgramStep[]>([]);
 
   const addStep = useCallback((actionId: number) => {
     const action = HUMAN_ACTIONS.find((h) => h.id === actionId);
     if (!action) return;
-
-    // Get the original opcode definition to know parameter types
     const def = OPCODES[action.opcode];
 
     setSteps((prev) => [
       ...prev,
-      {
-        id: `${Date.now()}-${Math.random()}`,
-        action,
-        def,
-        p1: 0,
-        p2: 0,
-      },
+      { id: `${Date.now()}-${Math.random()}`, action, def, p1: 0, p2: 0 },
     ]);
   }, []);
 
@@ -61,38 +48,56 @@ export default function EasyProgramBuilder({
   };
 
   const handleExport = () => {
-    // Convert steps to Bytecode Array
-    const bytes: number[] = [];
-    steps.forEach((s) => {
-      // Each step pushes 3 bytes: [Opcode, Param1, Param2]
-      bytes.push(s.action.opcode, s.p1, s.p2);
+    const lines = steps.map((s) => {
+      const opName = s.def.name;
+      let p1Str = "";
+      let p2Str = "";
+
+      if (s.def.args[0] === "REG") p1Str = REG_NAMES[s.p1] || "R0";
+      else if (s.def.args[0] !== "NONE") p1Str = s.p1.toString();
+
+      if (s.def.args[1] === "REG") p2Str = REG_NAMES[s.p2] || "R0";
+      else if (s.def.args[1] !== "NONE") p2Str = s.p2.toString();
+
+      return `${opName} ${p1Str} ${p2Str}`.trim();
     });
-    onGenerate(JSON.stringify(bytes));
-    toast.success("Bytecode generated successfully!");
+
+    const sourceCode = lines.join("\n");
+    onGenerate(sourceCode);
+    toast.success("Source code appended to editor!");
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 bg-slate-950 p-4 rounded-xl border border-slate-800">
-      {/* COLUMN 1: ACTION MENU */}
-      <div className="lg:col-span-1 space-y-4">
-        <h3 className="text-teal-400 font-bold flex items-center gap-2">
-          <HelpCircle size={18} /> What do you want to do?
-        </h3>
+    // ROOT CONTAINER: Sử dụng Flexbox thay vì Grid để kiểm soát chiều cao tốt hơn.
+    // h-full w-full đảm bảo nó lấp đầy container cha (IDEPanel).
+    <div className="flex flex-col lg:flex-row gap-0 lg:gap-4 bg-slate-900 rounded-xl border border-slate-800 h-full w-full overflow-hidden">
+      {/* LEFT COLUMN (INSTRUCTION PALETTE) 
+        - Mobile: Chiều cao cố định (h-64) để user vẫn nhìn thấy phần script bên dưới.
+        - Desktop: w-1/3 và full height.
+        - Quan trọng: 'flex flex-col min-h-0' để nội dung bên trong (overflow-y-auto) hoạt động đúng.
+      */}
+      <div className="flex flex-col h-64 lg:h-full lg:w-3/7 min-h-0 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-950/30">
+        <div className="p-4 border-b border-slate-800/50 bg-slate-900/50 backdrop-blur-sm shrink-0">
+          <h3 className="text-teal-400 font-bold text-xs uppercase tracking-wider flex items-center gap-2">
+            <MousePointer2 size={14} /> Instruction Palette
+          </h3>
+        </div>
 
-        <div className="space-y-6 overflow-y-auto max-h-[600px] pr-2 scrollbar-thin scrollbar-thumb-slate-700">
+        {/* SCROLL AREA: flex-1 + overflow-y-auto sẽ chiếm toàn bộ không gian còn lại và tạo thanh cuộn */}
+        <div className="flex-1 overflow-y-auto p-3 space-y-6 custom-scrollbar">
           {[
             { title: "Variables & Data", ids: [1, 2] },
-            { title: "Math Operations", ids: [3, 4, 5, 6, 7] }, // Added MUL, DIV, MOD
-            { title: "Logic (Bitwise)", ids: [20, 21, 22] }, // Added AND, OR, XOR
-            { title: "String Tools", ids: [40] }, // Added CONCAT
-            { title: "Flow Control (Jump)", ids: [30, 31, 32, 33, 34, 35] }, // Added all Jumps
+            { title: "Math Operations", ids: [3, 4, 5, 6, 7] },
+            { title: "Logic (Bitwise)", ids: [20, 21, 22] },
+            { title: "String Tools", ids: [40] },
+            { title: "Flow Control", ids: [30, 31, 32, 33, 34, 35] },
             { title: "Output & System", ids: [90, 91, 99] },
           ].map((group) => (
             <div key={group.title}>
-              <div className="text-xs font-bold text-slate-500 uppercase mb-2 tracking-wider">
+              <div className="text-[10px] font-bold text-slate-500 uppercase mb-2 ml-1">
                 {group.title}
               </div>
-              <div className="grid gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-1 gap-2">
                 {group.ids.map((id) => {
                   const act = HUMAN_ACTIONS.find((a) => a.id === id);
                   if (!act) return null;
@@ -100,16 +105,14 @@ export default function EasyProgramBuilder({
                     <button
                       key={id}
                       onClick={() => addStep(id)}
-                      className="text-left bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-teal-500/50 p-3 rounded-lg transition-all group shadow-sm"
+                      className="group text-left bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-teal-500/50 p-2 rounded-lg transition-all active:scale-95 shadow-sm"
                     >
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="font-bold text-slate-200 text-sm">
-                          {act.label}
-                        </span>
+                      <div className="font-bold text-slate-300 text-xs group-hover:text-teal-400 transition-colors truncate">
+                        {act.label}
                       </div>
-                      <p className="text-[11px] text-slate-500 group-hover:text-slate-400">
+                      <div className="text-[10px] text-slate-600 truncate mt-0.5">
                         {act.description}
-                      </p>
+                      </div>
                     </button>
                   );
                 })}
@@ -119,23 +122,27 @@ export default function EasyProgramBuilder({
         </div>
       </div>
 
-      {/* COLUMNS 2 & 3: PROGRAM SCRIPT (TIMELINE) */}
-      <div className="lg:col-span-2 flex flex-col h-full">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-white font-bold flex items-center gap-2">
-            <span className="w-2 h-6 bg-teal-500 rounded-sm block"></span>
-            Your Program Script
-          </h3>
-          <span className="text-xs text-slate-500">Drag & drop to reorder</span>
+      {/* RIGHT COLUMN (SCRIPT SEQUENCE)
+        - Desktop: flex-1 (chiếm phần còn lại).
+        - Layout tương tự cột trái.
+      */}
+      <div className="flex flex-col flex-1 h-full min-h-0 bg-slate-900">
+        <div className="p-4 border-b border-slate-800/50 flex justify-between items-center shrink-0 bg-slate-900/50">
+          <span className="text-xs text-slate-500 font-bold uppercase flex items-center gap-2">
+            <Layers size={14} /> Sequence
+          </span>
+          <span className="text-[10px] text-slate-600 font-mono bg-slate-950 px-2 py-1 rounded-full border border-slate-800">
+            {steps.length} steps
+          </span>
         </div>
 
-        <div className="flex-1 bg-slate-900/30 border-2 border-dashed border-slate-800 rounded-xl p-4 relative min-h-[300px]">
+        {/* SCROLL AREA CHO SCRIPT */}
+        <div className="flex-1 overflow-y-auto p-4 custom-scrollbar bg-slate-950/20 relative">
           {steps.length === 0 && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-600">
-              <p className="mb-2">Your script is empty.</p>
-              <p className="text-sm">
-                Select an action from the menu to start.
-              </p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-600 opacity-50 pointer-events-none">
+              <MousePointer2 size={32} className="mb-2" />
+              <p className="text-sm font-medium">Click items on the left</p>
+              <p className="text-xs">to build your program</p>
             </div>
           )}
 
@@ -143,119 +150,101 @@ export default function EasyProgramBuilder({
             axis="y"
             values={steps}
             onReorder={setSteps}
-            className="space-y-3"
+            className="space-y-2"
           >
-            <AnimatePresence>
+            <AnimatePresence mode="popLayout">
               {steps.map((step, idx) => (
                 <Reorder.Item
-                  key={step.id}
+                  key={idx}
                   value={step}
-                  initial={{ opacity: 0, scale: 0.9 }}
+                  initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  className="bg-slate-950 border border-slate-700 rounded-lg p-3 shadow-lg flex items-center gap-4 group"
+                  className="bg-slate-800 border border-slate-700 rounded-lg p-2 flex items-center gap-3 shadow-sm group hover:border-slate-600 transition-colors"
                 >
-                  {/* Line Number / Byte Offset */}
-                  <div className="flex flex-col items-center gap-1 min-w-[50px]">
-                    <div className="cursor-grab active:cursor-grabbing text-slate-600 hover:text-slate-300">
-                      <GripVertical size={16} />
-                    </div>
-                    <div
-                      className="text-[10px] font-mono text-slate-600 bg-slate-900 px-1 rounded"
-                      title="This is the memory address"
-                    >
-                      Line {idx * 3}
-                    </div>
+                  <div className="cursor-grab active:cursor-grabbing text-slate-600 hover:text-slate-400 p-1">
+                    <GripVertical size={14} />
                   </div>
 
-                  {/* Action Content */}
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
-                      <span className="font-bold text-teal-400">
-                        {step.action.label}:
-                      </span>
-
-                      {/* INPUT 1 */}
-                      {step.def.args[0] !== "NONE" &&
-                        (step.def.args[0] === "REG" ? (
-                          <select
-                            value={step.p1}
-                            onChange={(e) =>
-                              updateParam(step.id, "p1", +e.target.value)
-                            }
-                            className="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-teal-500 cursor-pointer hover:bg-slate-700"
-                          >
-                            {REG_NAMES.map((name, i) => (
-                              <option key={i} value={i}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <input
-                            type="number"
-                            className="w-20 bg-slate-800 border border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-teal-500"
-                            value={step.p1}
-                            placeholder="Value"
-                            onChange={(e) =>
-                              updateParam(step.id, "p1", +e.target.value)
-                            }
-                          />
-                        ))}
-
-                      {/* Arrow Separator */}
-                      {step.def.args[1] !== "NONE" && (
-                        <ArrowRight size={14} className="text-slate-600" />
-                      )}
-
-                      {/* INPUT 2 */}
-                      {step.def.args[1] !== "NONE" &&
-                        (step.def.args[1] === "REG" ? (
-                          <select
-                            value={step.p2}
-                            onChange={(e) =>
-                              updateParam(step.id, "p2", +e.target.value)
-                            }
-                            className="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-teal-500 cursor-pointer hover:bg-slate-700"
-                          >
-                            {REG_NAMES.map((name, i) => (
-                              <option key={i} value={i}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <div className="flex flex-col relative">
-                            <input
-                              type="number"
-                              className="w-20 bg-slate-800 border border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-teal-500"
-                              value={step.p2}
-                              placeholder="Value"
-                              onChange={(e) =>
-                                updateParam(step.id, "p2", +e.target.value)
-                              }
-                            />
-                            {/* Hint for Jump Actions */}
-                            {step.action.opcode >= 0x30 &&
-                              step.action.opcode <= 0x35 && (
-                                <span className="absolute -bottom-4 left-0 text-[9px] text-orange-400 whitespace-nowrap">
-                                  Enter Line # to jump
-                                </span>
-                              )}
-                          </div>
-                        ))}
-                    </div>
+                  {/* Opcode Badge */}
+                  <div className="w-10 shrink-0 flex justify-center">
+                    <span className="text-[10px] font-mono font-bold text-teal-400 bg-teal-950/50 px-1.5 py-0.5 rounded border border-teal-900/50">
+                      {step.def.name}
+                    </span>
                   </div>
 
-                  {/* Delete Button */}
+                  {/* Inputs Container */}
+                  <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+                    {/* P1 Input */}
+                    {step.def.args[0] !== "NONE" &&
+                      (step.def.args[0] === "REG" ? (
+                        <select
+                          value={step.p1}
+                          onChange={(e) =>
+                            updateParam(step.id, "p1", +e.target.value)
+                          }
+                          className="h-6 bg-black border border-slate-600 rounded px-1 text-[10px] text-yellow-300 outline-none w-16 cursor-pointer focus:border-yellow-500 transition-colors"
+                        >
+                          {REG_NAMES.map((n, i) => (
+                            <option key={i} value={i}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="number"
+                          value={step.p1}
+                          onChange={(e) =>
+                            updateParam(step.id, "p1", +e.target.value)
+                          }
+                          className="h-6 w-14 bg-black border border-slate-600 rounded px-2 text-[10px] text-blue-300 outline-none focus:border-blue-500 transition-colors placeholder-slate-700"
+                        />
+                      ))}
+
+                    {step.def.args[1] !== "NONE" && (
+                      <ArrowRight
+                        size={10}
+                        className="text-slate-600 shrink-0"
+                      />
+                    )}
+
+                    {/* P2 Input */}
+                    {step.def.args[1] !== "NONE" &&
+                      (step.def.args[1] === "REG" ? (
+                        <select
+                          value={step.p2}
+                          onChange={(e) =>
+                            updateParam(step.id, "p2", +e.target.value)
+                          }
+                          className="h-6 bg-black border border-slate-600 rounded px-1 text-[10px] text-yellow-300 outline-none w-16 cursor-pointer focus:border-yellow-500 transition-colors"
+                        >
+                          {REG_NAMES.map((n, i) => (
+                            <option key={i} value={i}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="number"
+                          value={step.p2}
+                          onChange={(e) =>
+                            updateParam(step.id, "p2", +e.target.value)
+                          }
+                          className="h-6 w-14 bg-black border border-slate-600 rounded px-2 text-[10px] text-blue-300 outline-none focus:border-blue-500 transition-colors placeholder-slate-700"
+                        />
+                      ))}
+                  </div>
+
                   <button
                     onClick={() =>
                       setSteps(steps.filter((s) => s.id !== step.id))
                     }
-                    className="text-slate-600 hover:text-red-500 p-2 transition-colors"
-                    title="Remove this step"
+                    className="text-slate-600 hover:text-red-400 p-1.5 hover:bg-red-950/30 rounded transition-all"
+                    title="Remove Step"
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={14} />
                   </button>
                 </Reorder.Item>
               ))}
@@ -263,13 +252,13 @@ export default function EasyProgramBuilder({
           </Reorder.Group>
         </div>
 
-        {/* FOOTER ACTIONS */}
-        <div className="mt-4 pt-4 border-t border-slate-800 flex justify-end">
+        {/* Footer Actions */}
+        <div className="p-4 border-t border-slate-800 bg-slate-900 shrink-0">
           <button
             onClick={handleExport}
-            className="bg-gradient-to-r from-teal-600 to-blue-600 hover:from-teal-500 hover:to-blue-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg flex items-center gap-2 transform transition hover:scale-105"
+            className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold py-3 rounded-xl flex justify-center items-center gap-2 transition-all shadow-lg shadow-teal-900/20 active:scale-95 text-xs uppercase tracking-wider"
           >
-            <Save size={20} /> Generate Code
+            <FileText size={16} /> Append to Editor
           </button>
         </div>
       </div>
