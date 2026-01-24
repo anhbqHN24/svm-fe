@@ -48,8 +48,8 @@ export default function Home() {
       <Toaster position="top-right" theme="dark" />
 
       {/* HEADER & NAV */}
-      <header className="md:h-16 border-b border-slate-800 bg-slate-900/50 md:flex md:items-center md:justify-between px-6 md:shrink-0 backdrop-blur-md z-10">
-        <div className="flex items-center gap-3">
+      <header className="py-2 border-b border-slate-800 bg-slate-900/50 flex flex-col md:flex-row md:items-center md:justify-between px-6 md:shrink-0 backdrop-blur-md z-10">
+        <div className="w-fit flex items-center gap-3">
           <div className="bg-gradient-to-br from-teal-400 to-purple-500 p-2 rounded-lg">
             <Laptop2 size={20} className="text-slate-950" />
           </div>
@@ -64,7 +64,7 @@ export default function Home() {
         </div>
 
         {/* MODE SWITCHER */}
-        <div className="mt-4 md:mt-0 flex bg-slate-950 p-1 rounded-lg border border-slate-800">
+        <div className="w-fit self-center mt-4 md:mt-0 flex bg-slate-950 p-1 rounded-lg border border-slate-800">
           <button
             onClick={() => setMode("IDE")}
             className={`flex items-center gap-2 px-6 py-2 rounded-md text-sm font-bold transition-all ${mode === "IDE" ? "bg-slate-800 text-teal-400 shadow-md" : "text-slate-500 hover:text-slate-300"}`}
@@ -85,7 +85,7 @@ export default function Home() {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <div className="flex-1 p-6 overflow-hidden relative">
+      <div className="flex-1 p-6 overflow-y-auto relative">
         {mode === "IDE" ? (
           <IDEPanel onAccountUpdate={updateAccount} />
         ) : (

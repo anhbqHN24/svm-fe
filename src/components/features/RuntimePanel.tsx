@@ -31,6 +31,7 @@ export default function RuntimePanel({
     lines: [],
     cost: null,
   });
+  const [displayVisualizer, setDisplayVisualizer] = useState(false);
 
   const handleRead = async () => {
     if (!readAddr) return toast.error("Enter an address");
@@ -96,8 +97,27 @@ export default function RuntimePanel({
     }
   };
 
+  const VisualilzerMemoryGrid = () => {
+    return (
+      <div className="flex flex-col h-full">
+        {/* MOBILE VIEW: POPUP MODAL WITH MEMORY GRID */}
+        <div className="p-4 border-b border-slate-800 bg-slate-900 flex justify-between items-center">
+          <h3 className="font-bold text-slate-200 flex items-center gap-2">
+            <Database size={18} className="text-blue-400" /> Global Memory State
+          </h3>
+          <span className="text-xs text-slate-500 bg-slate-800 px-2 py-1 rounded">
+            {Object.keys(knownAccounts).length} Accounts Loaded
+          </span>
+        </div>
+        <div className="p-4 bg-slate-950/30 overflow-hidden">
+          <MemoryGrid accounts={knownAccounts} />
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="grid grid-cols-12 gap-6 h-[calc(100vh-140px)] animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="grid grid-cols-12 gap-6 lg:h-[calc(100vh-140px)] animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* LEFT COLUMN: CONTROLS (SEARCH & EXECUTE) */}
       <div className="col-span-12 lg:col-span-4 flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
         {/* BLOCK 1: SEARCH / READ */}
@@ -215,19 +235,27 @@ export default function RuntimePanel({
         </div>
       </div>
 
+      <div
+        className="lg:hidden border border-slate-800 p-5 rounded-full fixed bottom-10 right-10 hover:cursor-pointer bg-slate-900/70 backdrop-blur-md text-blue-400 shadow-lg shadow-blue-900/30 transition-all active:scale-95 z-20"
+        onClick={() => setDisplayVisualizer(!displayVisualizer)}
+      >
+        <Database size={24} />
+      </div>
+      {displayVisualizer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setDisplayVisualizer(false)}
+          />
+          <div className="relative w-full max-w-6xl h-[85vh] flex flex-col bg-black border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+            <VisualilzerMemoryGrid />
+          </div>
+        </div>
+      )}
+
       {/* RIGHT COLUMN: MEMORY GRID (VISUALIZER) */}
-      <div className="col-span-12 lg:col-span-8 flex flex-col bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
-        <div className="p-4 border-b border-slate-800 bg-slate-900 flex justify-between items-center">
-          <h3 className="font-bold text-slate-200 flex items-center gap-2">
-            <Database size={18} className="text-blue-400" /> Global Memory State
-          </h3>
-          <span className="text-xs text-slate-500 bg-slate-800 px-2 py-1 rounded">
-            {Object.keys(knownAccounts).length} Accounts Loaded
-          </span>
-        </div>
-        <div className="flex-1 p-4 overflow-y-auto bg-slate-950/30">
-          <MemoryGrid accounts={knownAccounts} />
-        </div>
+      <div className="hidden lg:inline col-span-12 lg:col-span-8 flex flex-col bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden backdrop-blur-sm">
+        <VisualilzerMemoryGrid />
       </div>
     </div>
   );

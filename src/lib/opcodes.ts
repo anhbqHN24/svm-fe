@@ -5,7 +5,9 @@ export type OpCodeCategory =
   | "FLOW"
   | "STRING"
   | "IO";
-export type ArgType = "REG" | "VAL" | "ADDR" | "NONE";
+
+// Cập nhật thêm "STR" vào ArgType để hỗ trợ String Literal
+export type ArgType = "REG" | "VAL" | "ADDR" | "STR" | "NONE";
 
 export interface OpCodeDef {
   code: number;
@@ -15,7 +17,7 @@ export interface OpCodeDef {
 }
 
 export const OPCODES: Record<number, OpCodeDef> = {
-  // --- Data ---
+  // --- Data & Memory ---
   0x01: {
     code: 0x01,
     name: "LOAD_IMM",
@@ -23,6 +25,28 @@ export const OPCODES: Record<number, OpCodeDef> = {
     args: ["REG", "VAL"],
   },
   0x02: { code: 0x02, name: "MOV", category: "DATA", args: ["REG", "REG"] },
+
+  // [NEW] Load String Literal ("hello")
+  0x05: {
+    code: 0x05,
+    name: "LOAD_STR",
+    category: "DATA",
+    args: ["REG", "STR"],
+  },
+  // [NEW] Load from Stack (Memory) to Register
+  0x06: {
+    code: 0x06,
+    name: "LOAD",
+    category: "DATA",
+    args: ["REG", "ADDR"], // ADDR here refers to Stack Index
+  },
+  // [NEW] Store from Register to Stack (Memory)
+  0x07: {
+    code: 0x07,
+    name: "STORE",
+    category: "DATA",
+    args: ["REG", "ADDR"],
+  },
 
   // --- Arithmetic ---
   0x10: { code: 0x10, name: "ADD", category: "MATH", args: ["REG", "REG"] },
@@ -55,7 +79,7 @@ export const OPCODES: Record<number, OpCodeDef> = {
   // --- IO & System ---
   0xee: {
     code: 0xee,
-    name: "PRINT_INT",
+    name: "PRINT_INT", // Used as generic PRINT in Compiler
     category: "IO",
     args: ["REG", "NONE"],
   },

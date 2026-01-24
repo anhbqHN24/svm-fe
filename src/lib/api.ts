@@ -1,5 +1,5 @@
 // src/lib/api.ts
-import axios, { AxiosProgressEvent } from "axios";
+import axios from "axios";
 import {
   APIResponse,
   AccountView,
