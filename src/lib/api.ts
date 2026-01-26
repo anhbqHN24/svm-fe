@@ -8,7 +8,7 @@ import {
   ExecuteResponse,
 } from "@/types";
 
-const API_URL = "http://localhost:9924"; // Port mặc định của backend Go
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:9924";
 
 const api = axios.create({
   baseURL: API_URL,
