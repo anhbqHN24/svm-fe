@@ -195,6 +195,12 @@ export default function IDEPanel({ onAccountUpdate }: IDEPanelProps) {
         <div className="p-2 border-b border-slate-800 bg-slate-900 text-xl md:text-sm font-bold text-slate-400 flex items-center gap-2">
           <BookOpen size={14} /> Command Reference
         </div>
+        <div className="mb-3 p-2 bg-blue-500/10 border border-blue-500/20 rounded text-base md:text-xs text-blue-300 italic">
+          💡 Think of your program as: <br />
+          <span className="font-mono text-teal-400">
+            function main(param_1, param_2) {"{ ... }"}
+          </span>
+        </div>
         <div className="flex-1 overflow-y-auto p-2 space-y-2 custom-scrollbar overflow-y-auto">
           {HUMAN_ACTIONS.map((action) => (
             <div
