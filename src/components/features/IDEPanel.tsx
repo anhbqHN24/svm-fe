@@ -202,7 +202,7 @@ export default function IDEPanel({ onAccountUpdate }: IDEPanelProps) {
               className="bg-slate-900/50 p-2 rounded border border-slate-800 hover:border-teal-500/50 transition-colors group"
             >
               <div className="text-teal-400 font-bold text-lg md:text-xs font-mono">
-                {action.label.split(" ")[0].toUpperCase()}
+                {action.label.toUpperCase()}
               </div>
               <div className="text-base md:text-[10px] text-slate-500 mt-1">
                 {action.description}

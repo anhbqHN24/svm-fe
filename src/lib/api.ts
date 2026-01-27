@@ -7,6 +7,7 @@ import {
   ExecuteAccountRequest,
   ExecuteResponse,
 } from "@/types";
+import { getSessionId } from "@/lib/sessions";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:9924";
 
@@ -16,6 +17,21 @@ const api = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+api.interceptors.request.use(
+  (config) => {
+    const sessionId = getSessionId();
+
+    if (sessionId) {
+      config.headers["X-Session-ID"] = sessionId;
+    }
+
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  },
+);
 
 export const svmApi = {
   getAll: async () => {
@@ -34,7 +50,7 @@ export const svmApi = {
     const res = await api.post<Blob>(
       "/compile",
       { source_code },
-      { responseType: "blob" }, // Mọi thứ từ server sẽ về dạng Blob
+      { responseType: "blob" }, // everything from server will be returned as a Blob
     );
     return res.data;
   },

@@ -17,14 +17,18 @@ export interface WriteAccountRequest {
   executable: boolean;
 }
 
+export interface ExecuteParam {
+  value: number | string;
+  type: number; // 0: primitive, 1: address
+}
+
 export interface ExecuteParams {
-  param_1: number | string;
-  param_2?: number | string;
+  param_1: ExecuteParam;
+  param_2: ExecuteParam;
 }
 
 export interface ExecuteAccountRequest {
   prog_addr: Address;
-  data_addr?: Address;
   params: ExecuteParams;
 }
 

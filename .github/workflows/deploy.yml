@@ -22,6 +22,6 @@ jobs:
             cd ~/svm-whiteboard/svm-fe
             git pull origin main
             cd ../
-            sudo docker compose up -d --build svm-fe
+            sudo docker compose up -d --build frontend
             sudo docker system prune -a -f
-            sudo docker compose ps svm-fe
+            sudo docker compose ps frontend
