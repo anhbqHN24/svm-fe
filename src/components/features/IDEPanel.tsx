@@ -56,7 +56,7 @@ export default function IDEPanel({ onAccountUpdate }: IDEPanelProps) {
     try {
       // 1. Call Backend to Compile
       const blob = await svmApi.compile(sourceCode);
-      // NẾU LÀ FILE BINARY (application/octet-stream)
+      // IF IT'S A BINARY FILE (application/octet-stream)
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -160,7 +160,7 @@ export default function IDEPanel({ onAccountUpdate }: IDEPanelProps) {
         "application/json"
       ) {
         const blob = axiosError.response?.data as Blob;
-        // Đọc nội dung Blob để lấy message lỗi
+        // Read Blob content to get error message
         const text = await blob.text();
         const errorData = JSON.parse(text) as APIResponse<unknown>;
         console.error("Compile error:", errorData);

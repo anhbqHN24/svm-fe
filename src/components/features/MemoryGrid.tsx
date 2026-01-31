@@ -8,9 +8,6 @@ interface MemoryGridProps {
   accounts: Record<Address, AccountView>;
 }
 
-// Fix cho MemoryGrid.tsx
-// Thay đổi container grid để scroll được:
-
 export default function MemoryGrid({ accounts }: MemoryGridProps) {
   const [selectedAddr, setSelectedAddr] = useState<string | null>(null);
   const [copiedAddr, setCopiedAddr] = useState<string | null>(null);

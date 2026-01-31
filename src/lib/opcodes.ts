@@ -6,7 +6,7 @@ export type OpCodeCategory =
   | "STRING"
   | "IO";
 
-// Cập nhật thêm "STR" vào ArgType để hỗ trợ String Literal
+// Add "STR" to ArgType to support String Literal
 export type ArgType = "REG" | "VAL" | "ADDR" | "STR" | "NONE";
 
 export interface OpCodeDef {

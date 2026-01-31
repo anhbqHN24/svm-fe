@@ -68,13 +68,13 @@ export default function EasyProgramBuilder({
   };
 
   return (
-    // ROOT CONTAINER: Sử dụng Flexbox thay vì Grid để kiểm soát chiều cao tốt hơn.
-    // h-full w-full đảm bảo nó lấp đầy container cha (IDEPanel).
+    // ROOT CONTAINER: Use Flexbox instead of Grid for better height control.
+    // h-full w-full ensures it fills the parent container (IDEPanel).
     <div className="flex flex-col lg:flex-row gap-0 lg:gap-4 bg-slate-900 rounded-xl border border-slate-800 h-full w-full overflow-hidden">
       {/* LEFT COLUMN (INSTRUCTION PALETTE) 
-        - Mobile: Chiều cao cố định (h-64) để user vẫn nhìn thấy phần script bên dưới.
-        - Desktop: w-1/3 và full height.
-        - Quan trọng: 'flex flex-col min-h-0' để nội dung bên trong (overflow-y-auto) hoạt động đúng.
+        - Mobile: Fixed height (h-64) so the user can still see the script below.
+        - Desktop: w-1/3 and full height.
+        - Important: 'flex flex-col min-h-0' for the inner content (overflow-y-auto) to work correctly.
       */}
       <div className="flex flex-col h-64 lg:h-full lg:w-3/7 min-h-0 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-950/30">
         <div className="p-4 border-b border-slate-800/50 bg-slate-900/50 backdrop-blur-sm shrink-0">
@@ -83,7 +83,7 @@ export default function EasyProgramBuilder({
           </h3>
         </div>
 
-        {/* SCROLL AREA: flex-1 + overflow-y-auto sẽ chiếm toàn bộ không gian còn lại và tạo thanh cuộn */}
+        {/* SCROLL AREA: flex-1 + overflow-y-auto will take up the remaining space and create a scrollbar */}
         <div className="flex-1 overflow-y-auto p-3 space-y-6 custom-scrollbar">
           {[
             { title: "Variables & Data", ids: [1, 2] },
@@ -123,8 +123,8 @@ export default function EasyProgramBuilder({
       </div>
 
       {/* RIGHT COLUMN (SCRIPT SEQUENCE)
-        - Desktop: flex-1 (chiếm phần còn lại).
-        - Layout tương tự cột trái.
+        - Desktop: flex-1 (takes up the rest).
+        - Similar layout to the left column.
       */}
       <div className="flex flex-col flex-1 h-full min-h-0 bg-slate-900">
         <div className="p-4 border-b border-slate-800/50 flex justify-between items-center shrink-0 bg-slate-900/50">
@@ -136,7 +136,7 @@ export default function EasyProgramBuilder({
           </span>
         </div>
 
-        {/* SCROLL AREA CHO SCRIPT */}
+        {/* SCROLL AREA FOR SCRIPT */}
         <div className="flex-1 overflow-y-auto p-4 custom-scrollbar bg-slate-950/20 relative">
           {steps.length === 0 && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-600 opacity-50 pointer-events-none">

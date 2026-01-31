@@ -3,7 +3,7 @@ export interface HumanAction {
   label: string;
   description: string;
   opcode: number;
-  template: (args: string[]) => string; // Hàm sinh text mô tả trên UI
+  template: (args: string[]) => string; // Function to generate descriptive text on the UI
 }
 
 export const HUMAN_ACTIONS: HumanAction[] = [

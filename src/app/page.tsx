@@ -12,7 +12,7 @@ import RuntimePanel from "@/components/features/RuntimePanel";
 type Mode = "IDE" | "RUNTIME";
 
 export default function Home() {
-  const [mode, setMode] = useState<Mode>("IDE");
+  const [mode, setMode] = useState<Mode>("RUNTIME");
   const [knownAccounts, setKnownAccounts] = useState<
     Record<Address, AccountView>
   >({});
@@ -66,16 +66,16 @@ export default function Home() {
         {/* MODE SWITCHER */}
         <div className="w-fit self-center mt-4 md:mt-0 flex bg-slate-950 p-1 rounded-lg border border-slate-800">
           <button
-            onClick={() => setMode("IDE")}
-            className={`flex items-center gap-2 px-6 py-2 rounded-md text-sm font-bold transition-all ${mode === "IDE" ? "bg-slate-800 text-teal-400 shadow-md" : "text-slate-500 hover:text-slate-300"}`}
-          >
-            <Code2 size={16} /> PROGRAM EDITOR
-          </button>
-          <button
             onClick={() => setMode("RUNTIME")}
             className={`flex items-center gap-2 px-6 py-2 rounded-md text-sm font-bold transition-all ${mode === "RUNTIME" ? "bg-slate-800 text-purple-400 shadow-md" : "text-slate-500 hover:text-slate-300"}`}
           >
             <Globe size={16} /> RUNTIME EXPLORER
+          </button>
+          <button
+            onClick={() => setMode("IDE")}
+            className={`flex items-center gap-2 px-6 py-2 rounded-md text-sm font-bold transition-all ${mode === "IDE" ? "bg-slate-800 text-teal-400 shadow-md" : "text-slate-500 hover:text-slate-300"}`}
+          >
+            <Code2 size={16} /> PROGRAM EDITOR
           </button>
         </div>
 

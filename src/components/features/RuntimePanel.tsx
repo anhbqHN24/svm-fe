@@ -262,7 +262,7 @@ export default function RuntimePanel({
               />
             </div>
 
-            {/* Render 2 Param Inputs mới */}
+            {/* Render 2 new Param Inputs */}
             <ParamInput
               label="Param 1 (param_1)"
               data={p1Data}
